@@ -28,22 +28,29 @@ yanked = "deny"
 # status, not a vulnerability. There are no known-vulnerable crates in this
 # tree, and if one appears this gate turns red because it will not be on this
 # list.
+#
+# History: the sixteen entries seeded here in August 2026 (the unic-* family
+# under tauri-utils, and the Linux GTK3 stack) were deleted in December 2026
+# when the Tauri update in the same lockfile refresh took every one of them out
+# of the graph. cargo-deny warns `advisory-not-detected` on a stale entry; treat
+# that warning as an instruction to delete the line.
 ignore = [
     # ---------------------------------------------------------------------
-    # SHIPPED. These five reach the Windows and macOS binaries users install,
-    # through Tauri's own dependency chain:
-    #   unic-* 0.9.0 <- urlpattern 0.3.0 <- tauri-utils <- tauri
-    # There is no version to upgrade to. urlpattern 0.6.0 already dropped the
-    # unic family, but tauri-utils requires ^0.3 and no other 0.3.x exists, so
-    # neither `cargo update` nor a [patch] can reach it — only an upstream
-    # Tauri change can. Tracked as rustsec/advisory-db#2414.
-    # These are static Unicode tables parsing developer-authored capability URL
-    # patterns; accepted knowingly, not overlooked.
-    "RUSTSEC-2025-0075", # unic-char-range
-    "RUSTSEC-2025-0080", # unic-common
-    "RUSTSEC-2025-0081", # unic-char-property
-    "RUSTSEC-2025-0098", # unic-ucd-version
-    "RUSTSEC-2025-0100", # unic-ucd-ident
+    # SHIPPED. These three reach the Windows and macOS binaries users install,
+    # through the SQL engine (docs/ARCHITECTURE.md, Phase 5a):
+    #   chrono, chrono-tz <- arrow-array / datafusion-common <- datafusion
+    #   humantime         <- object_store <- datafusion
+    # There is no version to upgrade to. All three advisories list no patched
+    # version, and the newest upstream releases at the time of writing
+    # (datafusion 56.0.0, arrow 60.2.0, object_store 0.14.2) still depend on
+    # chrono, chrono-tz and humantime, so no upgrade of ours can remove them —
+    # only arrow/datafusion moving to jiff or time can.
+    # Kavka's own code does not depend on chrono; these are date/time handling
+    # inside the query engine. Accepted knowingly, not overlooked. Delete these
+    # three when a datafusion release drops chrono.
+    "RUSTSEC-2026-0543", # chrono
+    "RUSTSEC-2026-0555", # chrono-tz
+    "RUSTSEC-2026-0542", # humantime (wraps chrono)
 
     # ---------------------------------------------------------------------
     # LINUX-ONLY — NOT BUILT TODAY. RE-EVALUATE BEFORE ADDING A LINUX RELEASE
@@ -52,22 +59,14 @@ ignore = [
     # x86_64-pc-windows-msvc. They are here because cargo-deny resolves the
     # graph for all targets, not because they ship.
     #
-    # They are the GTK3 stack under Tauri 2's Linux backend
-    # (gtk <- muda <- tauri) plus glib's proc-macro dependency. Adding a Linux
-    # leg means re-running this decision: glib's separate unsound advisory
-    # (RUSTSEC-2024-0429, which does not fail this check) has a patch in
-    # >=0.20.0, reachable only by a Tauri upgrade off the gtk 0.18 stack.
-    "RUSTSEC-2024-0411", # gdkwayland-sys
-    "RUSTSEC-2024-0412", # gdk
-    "RUSTSEC-2024-0413", # atk
-    "RUSTSEC-2024-0414", # gdkx11-sys
-    "RUSTSEC-2024-0415", # gtk
-    "RUSTSEC-2024-0416", # atk-sys
-    "RUSTSEC-2024-0417", # gdkx11
-    "RUSTSEC-2024-0418", # gdk-sys
-    "RUSTSEC-2024-0419", # gtk3-macros
-    "RUSTSEC-2024-0420", # gtk-sys
-    "RUSTSEC-2024-0370", # proc-macro-error (build-time only, via glib-macros)
+    # They are zbus 5's standalone helper crates, which upstream folded into
+    # zbus 6. They arrive through the D-Bus backends of tauri-plugin-notification
+    # and tauri-plugin-opener (zbus 5.x <- both plugins, Linux only). The
+    # current stable plugin releases (2.x) still require zbus 5; the fix is a
+    # plugin release on zbus 6, which `cargo update` will pick up on its own.
+    "RUSTSEC-2026-0371", # zbus_names
+    "RUSTSEC-2026-0370", # zvariant
+    "RUSTSEC-2026-0372", # zvariant_derive
 ]
 
 [licenses]

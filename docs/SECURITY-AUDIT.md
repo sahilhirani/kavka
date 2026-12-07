@@ -264,7 +264,16 @@ works. That passthrough has never been observed in a real run and fails *open*
 if it does not work, which is precisely the kind of thing this branch should not
 guess at.
 
-**RS-03 — five unmaintained crates that genuinely ship (low).** The `unic-*`
+**RS-03 — five unmaintained crates that genuinely ship (low). RESOLVED
+upstream, December 2026:** the Tauri update in the `fix/supply-chain-advisories`
+lockfile refresh dropped `urlpattern` 0.3 and with it every `unic-*` crate, and
+the five `deny.toml` entries were deleted. That same refresh met three new
+shipped-and-unfixable notices — `chrono`, `chrono-tz` and `humantime`, all
+under `datafusion`, with no patched version and no upstream release that drops
+them — which are now the SHIPPED block in `deny.toml`, reasoned there. The
+original finding text follows unchanged.
+
+**Original finding:** The `unic-*`
 family, reached through `urlpattern` ← `tauri-utils` ← `tauri`, on Windows and
 macOS. There is nothing to fix: `urlpattern` 0.6.0 already dropped `unic`, but
 `tauri-utils` requires `^0.3` and no other 0.3.x exists, so neither
@@ -273,7 +282,15 @@ Static Unicode tables parsing developer-authored URL patterns. Accepted
 knowingly and recorded in `deny.toml`; tracked upstream as
 `rustsec/advisory-db#2414`.
 
-**RS-04 — twelve advisories that reach nothing (info).** The GTK3 stack and
+**RS-04 — twelve advisories that reach nothing (info). RESOLVED upstream,
+December 2026:** the GTK3 stack and `proc-macro-error` left the graph with the
+same Tauri update, and the eleven `deny.toml` entries were deleted. Their
+Linux-only slot is now held by `zbus_names`, `zvariant` and `zvariant_derive`
+(zbus 5 under the notification and opener plugins' D-Bus backends), with the
+same re-evaluate-before-adding-Linux note. The original finding text follows
+unchanged.
+
+**Original finding:** The GTK3 stack and
 `proc-macro-error`, present only on Linux, which `release.yml` does not build.
 `cargo tree -i` finds none of them on any of the three shipped targets. Recorded
 so the raw "17 warnings" figure is not misread as 17 shipped problems, and

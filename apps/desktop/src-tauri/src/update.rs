@@ -368,6 +368,10 @@ async fn fetch_releases() -> Result<Vec<ApiRelease>, String> {
 /// the race where somebody else won.
 fn http_client() -> Result<reqwest::Client, String> {
     if rustls::crypto::CryptoProvider::get_default().is_none() {
+        // Deprecated in rustls 0.23.48 (ring has no post-quantum key
+        // exchange); kept for the reason given at the same call in
+        // kavka-core's protocol/tls.rs.
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
     reqwest::Client::builder()

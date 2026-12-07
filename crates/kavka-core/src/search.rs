@@ -880,7 +880,7 @@ impl SearchShared {
     /// another record, it just keeps counting.
     fn reserve(&self) -> bool {
         self.buffered
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |taken| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |taken| {
                 (taken < self.max_buffered).then_some(taken + 1)
             })
             .is_ok()

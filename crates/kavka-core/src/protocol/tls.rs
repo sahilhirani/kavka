@@ -73,6 +73,14 @@ fn build(
     client_cert_pem_path: Option<&str>,
     client_key: Option<&crate::profiles::SecretRef>,
 ) -> Result<Arc<ClientConfig>> {
+    // rustls 0.23.48 deprecated the ring provider because ring has no
+    // post-quantum key exchange; that is a capability notice, not a
+    // vulnerability. ring stays deliberately: the alternative provider
+    // (aws-lc-rs) needs NASM to build, which the `kafka` tier promises not to
+    // require, and it is the provider ureq links — see the `rustls` entry in
+    // this crate's Cargo.toml. Revisit if ring gains ML-KEM or that promise
+    // changes.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let builder = ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
