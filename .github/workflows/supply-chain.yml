@@ -62,12 +62,13 @@ jobs:
         with:
           tool: cargo-audit,cargo-deny
 
-      # Plain `cargo audit`, not `--deny warnings`. Today's tree has 0
-      # vulnerabilities and 17 warnings, every one of them an unmaintained-crate
-      # notice with no fix available (they belong to Tauri's own dependencies —
-      # see docs/SECURITY-AUDIT.md). `--deny warnings` would make this red on
-      # day one for things nobody here can fix, and a permanently red gate is
-      # noise. Vulnerabilities still fail the step.
+      # Plain `cargo audit`, not `--deny warnings`. The tree carries a handful
+      # of unmaintained-crate notices with no fix available (upstream
+      # dependencies of datafusion and Tauri's Linux plugins — each one is named,
+      # with its reason, in deny.toml's ignore list). `--deny warnings` would
+      # make this red for things nobody here can fix, and a permanently red gate
+      # is noise. Vulnerabilities still fail the step, and cargo deny below
+      # fails on any warning-class advisory deny.toml does not name.
       - name: cargo audit
         run: cargo audit
 
